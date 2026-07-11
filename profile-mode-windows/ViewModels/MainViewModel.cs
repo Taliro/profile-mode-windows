@@ -1,26 +1,35 @@
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Windows;
-using Microsoft.Win32;
 using profile_mode_windows.Infrastructure;
 using profile_mode_windows.Models;
 using profile_mode_windows.Services;
-using Forms = System.Windows.Forms;
 
 namespace profile_mode_windows.ViewModels;
 
 public sealed class MainViewModel : ObservableObject
 {
+    private static readonly IReadOnlyDictionary<ConfigurationSection, ActionType> ActionTypesBySection =
+        new Dictionary<ConfigurationSection, ActionType>
+        {
+            [ConfigurationSection.Raccourcis] = ActionType.Raccourci,
+            [ConfigurationSection.Scripts] = ActionType.Script,
+            [ConfigurationSection.Commandes] = ActionType.Commande
+        };
     private readonly IConfigurationStore _store;
     private readonly IProfileOrchestrator _orchestrator;
     private readonly IGlobalHotkeyService _hotkeys;
     private readonly IStartupService _startup;
     private readonly IAppLogger _logger;
+    private readonly IProfileCloneService _profileCloner;
+    private readonly IScreenCatalog _screenCatalog;
+    private readonly IWindowLayoutService _layoutService;
+    private readonly IActionDefinitionEditorDelegator _actionEditors;
+    private readonly IPopupDialogService _popupDialogs;
     private readonly bool _activateDefaultOnLoad;
     private ProfileDefinition? _editingOriginal;
     private bool _startWithWindows;
     private ProfileDefinition? _selected;
-    private ShortcutDefinition? _selectedAction;
+    private ConfigurationSection _selectedConfigurationSection = ConfigurationSection.Applications;
     private Guid? _defaultProfileId;
     private bool _isDefaultProfileDraft;
     private Guid? _activeId;
@@ -34,9 +43,33 @@ public sealed class MainViewModel : ObservableObject
     public ProfileDefinition? SelectedProfile
     {
         get => _selected;
-        set => Set(ref _selected, value);
+        set
+        {
+            if (Set(ref _selected, value)) Raise(nameof(VisibleActions));
+        }
     }
-    public ShortcutDefinition? SelectedAction { get => _selectedAction; set => Set(ref _selectedAction, value); }
+    public ConfigurationSection SelectedConfigurationSection
+    {
+        get => _selectedConfigurationSection;
+        set
+        {
+            if (!Set(ref _selectedConfigurationSection, value)) return;
+            Raise(nameof(VisibleActions));
+            Raise(nameof(IsActionSection));
+            Raise(nameof(SelectedSectionTitle));
+        }
+    }
+    public IReadOnlyList<ShortcutDefinition> VisibleActions => SelectedProfile is null || !ActionTypesBySection.TryGetValue(SelectedConfigurationSection, out var type)
+        ? []
+        : SelectedProfile.Shortcuts.Where(action => action.Type == type).ToList();
+    public bool IsActionSection => SelectedConfigurationSection != ConfigurationSection.Applications;
+    public string SelectedSectionTitle => SelectedConfigurationSection switch
+    {
+        ConfigurationSection.Raccourcis => "Raccourcis",
+        ConfigurationSection.Scripts => "Scripts",
+        ConfigurationSection.Commandes => "Commandes",
+        _ => "Applications et placement"
+    };
     public bool IsDefaultProfileDraft { get => _isDefaultProfileDraft; set => Set(ref _isDefaultProfileDraft, value); }
 
     public Guid? ActiveId
@@ -90,15 +123,18 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand DeleteProfileCommand { get; }
     public RelayCommand SaveCommand { get; }
     public RelayCommand AddApplicationCommand { get; }
-    public RelayCommand AddShortcutCommand { get; }
-    public RelayCommand AddScriptCommand { get; }
+    public RelayCommand SelectConfigurationSectionCommand { get; }
+    public RelayCommand AddSelectedActionCommand { get; }
     public RelayCommand EditActionCommand { get; }
     public RelayCommand RemoveActionCommand { get; }
     public RelayCommand StopCommand { get; }
     public event EventHandler? ProfilesChanged;
+    public event EventHandler? ActiveProfileChanged;
 
     public MainViewModel(IConfigurationStore store, IProfileOrchestrator orchestrator, IGlobalHotkeyService hotkeys,
-        IStartupService startup, IAppLogger logger, bool activateDefaultOnLoad)
+        IStartupService startup, IAppLogger logger, bool activateDefaultOnLoad,
+        IProfileCloneService profileCloner, IScreenCatalog screenCatalog,
+        IWindowLayoutService layoutService, IActionDefinitionEditorDelegator actionEditors, IPopupDialogService popupDialogs)
     {
         _store = store;
         _orchestrator = orchestrator;
@@ -106,6 +142,11 @@ public sealed class MainViewModel : ObservableObject
         _startup = startup;
         _logger = logger;
         _activateDefaultOnLoad = activateDefaultOnLoad;
+        _profileCloner = profileCloner;
+        _screenCatalog = screenCatalog;
+        _layoutService = layoutService;
+        _actionEditors = actionEditors;
+        _popupDialogs = popupDialogs;
         RefreshScreens();
         ActivateCommand = new(async p =>
         {
@@ -136,14 +177,18 @@ public sealed class MainViewModel : ObservableObject
         });
         SaveCommand = new(async _ => await SaveAsync());
         AddApplicationCommand = new(_ => AddApplication());
-        AddShortcutCommand = new(_ => AddAction(ActionType.Raccourci));
-        AddScriptCommand = new(_ => AddAction(ActionType.Script));
-        EditActionCommand = new(_ => EditSelectedAction());
-        RemoveActionCommand = new(_ => RemoveSelectedAction());
+        SelectConfigurationSectionCommand = new(parameter =>
+        {
+            if (Enum.TryParse<ConfigurationSection>(parameter?.ToString(), out var section)) SelectedConfigurationSection = section;
+        });
+        AddSelectedActionCommand = new(_ => AddActionForSelectedSection());
+        EditActionCommand = new(EditAction);
+        RemoveActionCommand = new(RemoveAction);
         StopCommand = new(async _ =>
         {
             await _orchestrator.StopAsync();
             ActiveId = null;
+            ActiveProfileChanged?.Invoke(this, EventArgs.Empty);
             Status = "Profil arrêté";
         });
         _ = LoadAsync();
@@ -184,6 +229,7 @@ public sealed class MainViewModel : ObservableObject
         {
             await _orchestrator.ActivateAsync(profile);
             ActiveId = profile.Id;
+            ActiveProfileChanged?.Invoke(this, EventArgs.Empty);
             Status = $"{profile.Name} est actif";
         }
         catch (Exception ex)
@@ -242,50 +288,26 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    private void AddAction(ActionType type)
+    private void AddActionForSelectedSection()
     {
-        if (SelectedProfile is null || _window is null) return;
-        if (type == ActionType.Raccourci)
-        {
-            var capture = new HotkeyCaptureWindow { Owner = _window };
-            if (capture.ShowDialog() == true && capture.CapturedHotkey is { } keys)
-                SelectedProfile.Shortcuts.Add(new() { Type = type, Name = keys, Keys = keys });
-        }
-        else
-        {
-            var dialog = new Microsoft.Win32.OpenFileDialog
-                { Filter = "Scripts|*.ps1;*.bat;*.cmd|Tous les fichiers|*.*" };
-            if (dialog.ShowDialog(_window) == true)
-                SelectedProfile.Shortcuts.Add(new()
-                    { Type = type, Name = Path.GetFileNameWithoutExtension(dialog.FileName), Path = dialog.FileName });
-        }
-
+        if (SelectedProfile is null) return;
+        if (!ActionTypesBySection.TryGetValue(SelectedConfigurationSection, out var type)) return;
+        var action = _actionEditors.Create(type);
+        if (action is not null) SelectedProfile.Shortcuts.Add(action);
         RefreshSelection();
     }
 
-    private void EditSelectedAction()
+    private void EditAction(object? parameter)
     {
-        if (SelectedAction is null || _window is null) return;
-        if (SelectedAction.Type == ActionType.Raccourci)
-        {
-            var capture = new HotkeyCaptureWindow { Owner = _window };
-            if (capture.ShowDialog() == true && capture.CapturedHotkey is { } keys) { SelectedAction.Keys = keys; SelectedAction.Name = keys; }
-        }
-        else
-        {
-            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Scripts|*.ps1;*.bat;*.cmd|Tous les fichiers|*.*", FileName = SelectedAction.Path };
-            if (dialog.ShowDialog(_window) == true) { SelectedAction.Path = dialog.FileName; SelectedAction.Name = Path.GetFileNameWithoutExtension(dialog.FileName); }
-        }
-        SelectedAction = null;
-        IsDefaultProfileDraft = false;
+        if (parameter is not ShortcutDefinition action) return;
+        _actionEditors.Edit(action);
         RefreshSelection();
     }
 
-    private void RemoveSelectedAction()
+    private void RemoveAction(object? parameter)
     {
-        if (SelectedAction is null || SelectedProfile is null) return;
-        SelectedProfile.Shortcuts.Remove(SelectedAction);
-        SelectedAction = null;
+        if (parameter is not ShortcutDefinition action || SelectedProfile is null) return;
+        SelectedProfile.Shortcuts.Remove(action);
         RefreshSelection();
     }
 
@@ -294,14 +316,13 @@ public sealed class MainViewModel : ObservableObject
         IsConfigOpen = false;
         IsNewProfile = false;
         _editingOriginal = null;
-        SelectedAction = null;
         SelectedProfile = Profiles.FirstOrDefault();
     }
 
     public void BeginEdit(ProfileDefinition profile)
     {
         _editingOriginal = profile;
-        SelectedProfile = Clone(profile);
+        SelectedProfile = _profileCloner.Clone(profile);
         IsDefaultProfileDraft = _defaultProfileId == profile.Id;
         IsNewProfile = false;
         IsConfigOpen = true;
@@ -309,62 +330,23 @@ public sealed class MainViewModel : ObservableObject
 
     public void CaptureHotkey()
     {
-        if (SelectedProfile is null || _window is null) return;
-        var dialog = new HotkeyCaptureWindow { Owner = _window };
-        if (dialog.ShowDialog() == true) SelectedProfile.Hotkey = dialog.CapturedHotkey ?? "";
+        if (SelectedProfile is null) return;
+        var hotkey = _popupDialogs.CaptureHotkey();
+        if (hotkey is not null) SelectedProfile.Hotkey = hotkey;
         RefreshSelection();
     }
 
     private void RefreshSelection()
     {
-        var value = SelectedProfile;
-        SelectedProfile = null;
-        SelectedProfile = value;
+        Raise(nameof(SelectedProfile));
+        Raise(nameof(VisibleActions));
     }
 
     public void ApplyLayout(ApplicationDefinition app, string layout)
     {
         var screen = Screens.FirstOrDefault(s => s.Index == app.Screen) ?? Screens.FirstOrDefault();
         if (screen is null) return;
-        app.X = 0;
-        app.Y = 0;
-        app.Width = screen.Width;
-        app.Height = screen.Height;
-        app.Layout = layout;
-        switch (layout)
-        {
-            case "Moitié gauche": app.Width = screen.Width / 2; break;
-            case "Moitié droite":
-                app.X = screen.Width / 2;
-                app.Width = screen.Width - app.X;
-                break;
-            case "Deux tiers": app.Width = screen.Width * 2 / 3; break;
-            case "Tiers droit":
-                app.X = screen.Width * 2 / 3;
-                app.Width = screen.Width - app.X;
-                break;
-            case "Haut gauche":
-                app.Width = screen.Width / 2;
-                app.Height = screen.Height / 2;
-                break;
-            case "Haut droit":
-                app.X = screen.Width / 2;
-                app.Width = screen.Width - app.X;
-                app.Height = screen.Height / 2;
-                break;
-            case "Bas gauche":
-                app.Y = screen.Height / 2;
-                app.Width = screen.Width / 2;
-                app.Height = screen.Height - app.Y;
-                break;
-            case "Bas droit":
-                app.X = screen.Width / 2;
-                app.Y = screen.Height / 2;
-                app.Width = screen.Width - app.X;
-                app.Height = screen.Height - app.Y;
-                break;
-        }
-
+        _layoutService.Apply(app, screen, layout);
         RefreshSelection();
     }
 
@@ -376,33 +358,8 @@ public sealed class MainViewModel : ObservableObject
     private void RefreshScreens()
     {
         Screens.Clear();
-        var screens = Forms.Screen.AllScreens;
-        for (var i = 0; i < screens.Length; i++)
-        {
-            var area = screens[i].WorkingArea;
-            Screens.Add(new(i,
-                $"Écran {i + 1} · {area.Width} × {area.Height}{(screens[i].Primary ? " · Principal" : "")}", area.Width,
-                area.Height));
-        }
+        foreach (var screen in _screenCatalog.GetScreens()) Screens.Add(screen);
     }
-
-    private static ProfileDefinition Clone(ProfileDefinition p) => new()
-    {
-        Id = p.Id, Name = p.Name, Description = p.Description, AccentColor = p.AccentColor, Hotkey = p.Hotkey,
-        Applications = p.Applications.Select(a => new ApplicationDefinition
-        {
-            Path = a.Path, Arguments = a.Arguments, Screen = a.Screen, X = a.X, Y = a.Y, Width = a.Width,
-            Height = a.Height, Layout = a.Layout
-        }).ToList(),
-        Shortcuts = p.Shortcuts.Select(a => new ShortcutDefinition
-        {
-            Type = a.Type, Name = a.Name, Path = a.Path, Keys = a.Keys, Arguments = a.Arguments,
-            WorkingDirectory = a.WorkingDirectory, DelayMilliseconds = a.DelayMilliseconds
-        }).ToList()
-    };
 }
 
-public sealed record ScreenOption(int Index, string Label, int Width, int Height)
-{
-    public override string ToString() => Label;
-}
+public enum ConfigurationSection { Applications, Raccourcis, Scripts, Commandes }

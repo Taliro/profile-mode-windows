@@ -10,5 +10,6 @@
         <infra:StringVisibilityConverter x:Key="StringVisibilityConverter" />
         <infra:InverseBooleanConverter x:Key="InverseBooleanConverter" />
         <infra:EmptyStringDisplayConverter x:Key="EmptyStringDisplayConverter" />
+        <infra:EnumVisibilityConverter x:Key="EnumVisibilityConverter" />
     </Application.Resources>
 </Application>

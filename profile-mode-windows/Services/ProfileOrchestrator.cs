@@ -10,81 +10,37 @@ public interface IProfileOrchestrator
 }
 
 public sealed class ProfileOrchestrator(
-    IProcessService processService,
-    IWindowPlacementService placement,
-    IAppLogger logger)
-    : IProfileOrchestrator
+    IProfileApplicationCoordinator applications,
+    IProfileActionCoordinator actions,
+    IProcessTerminator terminator,
+    IAppLogger logger) : IProfileOrchestrator
 {
     private readonly List<Process> _running = [];
     private readonly SemaphoreSlim _gate = new(1, 1);
 
-    public async Task ActivateAsync(ProfileDefinition profile)
+    public Task ActivateAsync(ProfileDefinition profile) => ExecuteExclusiveAsync(async () =>
     {
-        await _gate.WaitAsync();
-        try
-        {
-            logger.Info($"Activation du profil '{profile.Name}' ({profile.Id}).");
-            await processService.StopAsync(_running);
-            _running.Clear();
-            foreach (var script in profile.Shortcuts.Where(action => action.Type == ActionType.Script))
-                await processService.ExecuteShortcutAsync(script);
-            foreach (var app in profile.Applications)
-            {
-                var process = await processService.StartAsync(app);
-                if (process is null) continue;
-                _running.Add(process);
-                await placement.PlaceAsync(process, app);
-            }
+        logger.Info($"Activation du profil '{profile.Name}' ({profile.Id}).");
+        await StopRunningProcessesAsync();
+        await actions.ExecuteAsync(profile.Shortcuts, ActionExecutionStage.BeforeApplications, _running);
+        _running.AddRange(await applications.LaunchAsync(profile.Applications));
+        await actions.ExecuteAsync(profile.Shortcuts, ActionExecutionStage.AfterApplications, _running);
+        logger.Info($"Profil '{profile.Name}' activé.");
+    });
 
-            if (_running.Count > 0) await Task.Delay(300);
-            foreach (var shortcut in profile.Shortcuts.Where(action => action.Type == ActionType.Raccourci))
-            {
-                var target = _running.LastOrDefault(process =>
-                {
-                    try
-                    {
-                        return !process.HasExited && process.MainWindowHandle != IntPtr.Zero;
-                    }
-                    catch
-                    {
-                        return false;
-                    }
-                });
-                if (target is not null)
-                {
-                    logger.Info($"Focus avant raccourci : {target.ProcessName} (PID {target.Id}).");
-                    placement.Focus(target);
-                    await Task.Delay(800);
-                }
-                else logger.Info("Aucune fenêtre cible disponible avant l'exécution du raccourci.");
+    public Task StopAsync() => ExecuteExclusiveAsync(StopRunningProcessesAsync);
 
-                await processService.ExecuteShortcutAsync(shortcut);
-            }
-
-            logger.Info($"Profil '{profile.Name}' activé.");
-        }
-        catch (Exception exception)
-        {
-            logger.Error($"Échec de l'activation du profil '{profile.Name}'.", exception);
-            throw;
-        }
-        finally
-        {
-            _gate.Release();
-        }
+    private async Task StopRunningProcessesAsync()
+    {
+        await terminator.StopAsync(_running);
+        _running.Clear();
     }
 
-    public async Task StopAsync()
+    private async Task ExecuteExclusiveAsync(Func<Task> operation)
     {
         await _gate.WaitAsync();
-        try
-        {
-            await processService.StopAsync(_running);
-            _running.Clear();
-        }
-        finally
-        {
-            _gate.Release();
-        }
+        try { await operation(); }
+        catch (Exception exception) { logger.Error("Échec de l'opération sur le profil.", exception); throw; }
+        finally { _gate.Release(); }
     }
 }

@@ -37,3 +37,11 @@ Chaque tag Git au format `v*` (par exemple `v1.0.0`) déclenche automatiquement
 la GitHub Action `Publish Windows setup`. Elle compile l'application, génère
 l'installateur Windows et le joint à une GitHub Release. Le workflow peut aussi
 être lancé manuellement depuis l'onglet **Actions** de GitHub en indiquant la version.
+
+### Roadmap 
+
+- [x] Ajout d'une notification windows lors de la fermeture de windows qui préviens que l'application est réduite.
+- [x] Refactoring du code pour plus de clarté. 
+- [x] Ajouter une checkbox dans le tray quand le profile est activé
+- [x] Dans la configuration de profile, pouvoir ajouter une command directement en plus du path 
+- [x] Retire les boutton windows et le integrer au design (avec possibilité de déplacer la fenetre)
