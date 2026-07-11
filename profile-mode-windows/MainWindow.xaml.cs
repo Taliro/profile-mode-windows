@@ -24,7 +24,7 @@ public partial class MainWindow : Window
         app.Screen = selection.Screen;
         _vm.ApplyLayout(app, selection.Layout);
     }
-    private void CloseWindow_Click(object sender, RoutedEventArgs e) => Close();
+    private void CloseToTray_Click(object sender, RoutedEventArgs e) => Close();
     private void DragWindow(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed) DragMove();

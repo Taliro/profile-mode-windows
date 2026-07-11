@@ -255,13 +255,6 @@
                 <Image Source="Assets/profile-mode-logo.png" Width="22" Height="22" Margin="0,0,9,0" />
                 <TextBlock Text="Profile Mode" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
-            <Button HorizontalAlignment="Right" Width="48" Height="46" Padding="0" BorderThickness="0"
-                    Background="Transparent" Click="CloseWindow_Click" ToolTip="Fermer et conserver dans le tray">
-                <Viewbox Width="13" Height="13">
-                    <Path Data="M3,3 L13,13 M13,3 L3,13" Stroke="White" StrokeThickness="1.6"
-                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                </Viewbox>
-            </Button>
         </Grid>
         <Grid Grid.Row="1" Margin="24,8,24,24">
             <Grid.ColumnDefinitions>
@@ -298,6 +291,14 @@
                         </Button>
                     </StackPanel>
                     <StackPanel Grid.Row="3" HorizontalAlignment="Center">
+                        <Button ToolTip="Fermer la fenêtre et conserver Profile Mode dans le tray" Click="CloseToTray_Click"
+                                Style="{StaticResource RailButton}" Margin="0,0,0,16">
+                            <Viewbox Width="20" Height="20">
+                                <Path Data="M12,2 L12,11 M6.2,5.2 A8,8 0 1 0 17.8,5.2"
+                                      Stroke="#FF778A" StrokeThickness="2"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            </Viewbox>
+                        </Button>
                         <TextBlock Text="ON STARTUP" FontSize="8" Foreground="#C1C8D4" HorizontalAlignment="Center"
                                    Margin="0,0,0,6" />
                         <ToggleButton IsChecked="{Binding StartWithWindows}" Style="{StaticResource SwitchStyle}"
