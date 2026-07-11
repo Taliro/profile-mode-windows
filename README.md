@@ -1,0 +1,39 @@
+# Profile Mode
+
+Application Windows WPF qui active des espaces de travail depuis des tuiles, le tray ou un raccourci clavier global.
+
+## Utilisation
+
+1. Ouvrir **Configuration**, créer ou sélectionner un profil.
+2. Ajouter les exécutables et renseigner l'écran (indexé à partir de `0`), la position et la taille.
+3. Ajouter si besoin des fichiers `.lnk`, scripts, exécutables ou dossiers à exécuter à l'activation. Chaque action accepte un nom, des arguments, un dossier de travail et un délai.
+4. Saisir un raccourci comme `Ctrl+Alt+1`, puis enregistrer.
+5. Cliquer sur une tuile. Passer à une autre tuile ferme les processus lancés par le profil précédent.
+
+La configuration est enregistrée dans `%USERPROFILE%\ProfileMode\settings.json`. Fermer la fenêtre réduit l'application dans le tray ; **Quitter** dans le menu du tray arrête l'application.
+
+## Architecture
+
+- `Models` : format persistant des profils.
+- `ViewModels` : état et commandes de l'interface.
+- `Services` : persistance JSON, processus, placement Win32, hotkeys et tray.
+- `Infrastructure` : primitives MVVM et convertisseurs.
+
+Compiler avec `dotnet build profile-mode-windows.sln`.
+
+## Installateur Windows
+
+L'installateur demande à l'utilisateur le dossier dans lequel installer l'application.
+Il publie une version Windows x64 autonome : le poste cible n'a donc pas besoin
+d'installer .NET séparément.
+
+1. Installer [Inno Setup 6](https://jrsoftware.org/isdl.php).
+2. Exécuter `./build-installer.ps1` depuis PowerShell.
+3. Récupérer l'installateur dans `artifacts/installer`.
+
+### Publication GitHub
+
+Chaque tag Git au format `v*` (par exemple `v1.0.0`) déclenche automatiquement
+la GitHub Action `Publish Windows setup`. Elle compile l'application, génère
+l'installateur Windows et le joint à une GitHub Release. Le workflow peut aussi
+être lancé manuellement depuis l'onglet **Actions** de GitHub en indiquant la version.

@@ -1,0 +1,15 @@
+# Build outputs
+**/bin/
+**/obj/
+artifacts/
+
+# IDE and user settings
+.idea/
+.vs/
+*.user
+*.suo
+*.DotSettings.user
+
+# Logs and temporary files
+*.log
+*.tmp
