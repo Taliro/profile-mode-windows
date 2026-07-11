@@ -1,8 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows;
-using profile_mode_windows.Infrastructure;
+using System.Windows.Interop;
 using profile_mode_windows.Models;
-using profile_mode_windows.Services;
 
 namespace profile_mode_windows.ViewModels;
 
@@ -15,7 +14,7 @@ public sealed class MainViewModel : ObservableObject
             [ConfigurationSection.Scripts] = ActionType.Script,
             [ConfigurationSection.Commandes] = ActionType.Commande
         };
-    private readonly IConfigurationStore _store;
+    private readonly IProfileConfigurationService _configuration;
     private readonly IProfileOrchestrator _orchestrator;
     private readonly IGlobalHotkeyService _hotkeys;
     private readonly IStartupService _startup;
@@ -25,6 +24,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly IWindowLayoutService _layoutService;
     private readonly IActionDefinitionEditorDelegator _actionEditors;
     private readonly IPopupDialogService _popupDialogs;
+    private readonly IFilePickerService _filePicker;
     private readonly bool _activateDefaultOnLoad;
     private ProfileDefinition? _editingOriginal;
     private bool _startWithWindows;
@@ -131,22 +131,24 @@ public sealed class MainViewModel : ObservableObject
     public event EventHandler? ProfilesChanged;
     public event EventHandler? ActiveProfileChanged;
 
-    public MainViewModel(IConfigurationStore store, IProfileOrchestrator orchestrator, IGlobalHotkeyService hotkeys,
-        IStartupService startup, IAppLogger logger, bool activateDefaultOnLoad,
+    public MainViewModel(IProfileConfigurationService configuration, IProfileOrchestrator orchestrator, IGlobalHotkeyService hotkeys,
+        IStartupService startup, IAppLogger logger, IApplicationLaunchContext launchContext,
         IProfileCloneService profileCloner, IScreenCatalog screenCatalog,
-        IWindowLayoutService layoutService, IActionDefinitionEditorDelegator actionEditors, IPopupDialogService popupDialogs)
+        IWindowLayoutService layoutService, IActionDefinitionEditorDelegator actionEditors,
+        IPopupDialogService popupDialogs, IFilePickerService filePicker)
     {
-        _store = store;
+        _configuration = configuration;
         _orchestrator = orchestrator;
         _hotkeys = hotkeys;
         _startup = startup;
         _logger = logger;
-        _activateDefaultOnLoad = activateDefaultOnLoad;
+        _activateDefaultOnLoad = launchContext.ActivateDefaultProfile;
         _profileCloner = profileCloner;
         _screenCatalog = screenCatalog;
         _layoutService = layoutService;
         _actionEditors = actionEditors;
         _popupDialogs = popupDialogs;
+        _filePicker = filePicker;
         RefreshScreens();
         ActivateCommand = new(async p =>
         {
@@ -197,14 +199,14 @@ public sealed class MainViewModel : ObservableObject
     public void Attach(Window window)
     {
         _window = window;
-        _hotkeys.Attach(window, Profiles, p => _ = ActivateAsync(p));
+        _hotkeys.Attach(new WindowInteropHelper(window).Handle, Profiles, p => _ = ActivateAsync(p));
     }
 
     private async Task LoadAsync()
     {
         try
         {
-            var config = await _store.LoadAsync();
+            var config = await _configuration.LoadAsync();
             foreach (var profile in config.Profiles) Profiles.Add(profile);
             _defaultProfileId = config.DefaultProfileId;
             _startWithWindows = _startup.IsEnabled();
@@ -270,18 +272,18 @@ public sealed class MainViewModel : ObservableObject
     }
 
     private Task PersistAsync() =>
-        _store.SaveAsync(new() { Profiles = Profiles.ToList(), StartWithWindows = StartWithWindows, DefaultProfileId = _defaultProfileId });
+        _configuration.SaveAsync(Profiles, StartWithWindows, _defaultProfileId);
 
     private void AddApplication()
     {
         if (SelectedProfile is null) return;
-        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Applications (*.exe)|*.exe|Tous les fichiers|*.*" };
-        if (dialog.ShowDialog(_window) == true)
+        var path = _filePicker.SelectApplication();
+        if (path is not null)
         {
             var screen = Screens.FirstOrDefault();
             SelectedProfile.Applications.Add(new()
             {
-                Path = dialog.FileName, Screen = screen?.Index ?? 0, Width = screen?.Width ?? 1100,
+                Path = path, Screen = screen?.Index ?? 0, Width = screen?.Width ?? 1100,
                 Height = screen?.Height ?? 750, Layout = "Plein écran"
             });
             RefreshSelection();

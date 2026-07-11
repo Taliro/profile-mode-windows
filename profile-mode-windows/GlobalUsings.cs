@@ -1,0 +1,16 @@
+global using profile_mode_windows.Application.Actions;
+global using profile_mode_windows.Application.Abstractions;
+global using profile_mode_windows.Application.Profiles;
+global using profile_mode_windows.Application.Profiles.Editing;
+global using profile_mode_windows.Bootstrap;
+global using profile_mode_windows.Infrastructure.Dialogs;
+global using profile_mode_windows.Infrastructure.Actions;
+global using profile_mode_windows.Infrastructure.Input;
+global using profile_mode_windows.Infrastructure.Logging;
+global using profile_mode_windows.Infrastructure.Persistence;
+global using profile_mode_windows.Infrastructure.Processes;
+global using profile_mode_windows.Infrastructure.Windows;
+global using profile_mode_windows.Presentation.Dialogs;
+global using profile_mode_windows.Presentation.Mvvm;
+global using profile_mode_windows.Presentation.Styling;
+global using profile_mode_windows.Presentation.Tray;

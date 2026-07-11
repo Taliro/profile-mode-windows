@@ -12,12 +12,15 @@ Application Windows WPF qui active des espaces de travail depuis des tuiles, le 
 
 La configuration est enregistrée dans `%USERPROFILE%\ProfileMode\settings.json`. Fermer la fenêtre réduit l'application dans le tray ; **Quitter** dans le menu du tray arrête l'application.
 
-## Architecture
+## Architecture modulaire
 
-- `Models` : format persistant des profils.
-- `ViewModels` : état et commandes de l'interface.
-- `Services` : persistance JSON, processus, placement Win32, hotkeys et tray.
-- `Infrastructure` : primitives MVVM et convertisseurs.
+- `ProfileMode.Domain` : modèles métier, profils, applications, actions et configuration. Ce module ne dépend d'aucun autre projet.
+- `ProfileMode.Application` : contrats, cas d'usage, orchestration et stratégies. Il dépend uniquement de `Domain`.
+- `ProfileMode.Infrastructure` : implémentations JSON et Windows (processus, clavier, écrans, registre). Il dépend de `Application` et `Domain`.
+- `ProfileMode.Desktop` : interface WPF, ViewModels, popups, tray et composition root. Il assemble les trois autres modules par injection de dépendances.
+
+Le sens des dépendances est contrôlé par les références de projets :
+`Desktop -> Infrastructure -> Application -> Domain`.
 
 Compiler avec `dotnet build profile-mode-windows.sln`.
 
@@ -26,6 +29,9 @@ Compiler avec `dotnet build profile-mode-windows.sln`.
 L'installateur demande à l'utilisateur le dossier dans lequel installer l'application.
 Il publie une version Windows x64 autonome : le poste cible n'a donc pas besoin
 d'installer .NET séparément.
+
+L'installation est effectuée uniquement pour l'utilisateur courant dans
+`%LOCALAPPDATA%\Programs\Profile Mode` et ne demande pas de droits administrateur.
 
 1. Installer [Inno Setup 6](https://jrsoftware.org/isdl.php).
 2. Exécuter `./build-installer.ps1` depuis PowerShell.

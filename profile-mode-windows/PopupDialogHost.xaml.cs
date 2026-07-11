@@ -4,7 +4,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using profile_mode_windows.Models;
-using profile_mode_windows.Services;
 
 namespace profile_mode_windows;
 

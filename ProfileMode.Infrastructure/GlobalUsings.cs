@@ -1,0 +1,1 @@
+global using profile_mode_windows.Application.Abstractions;

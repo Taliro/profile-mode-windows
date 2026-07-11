@@ -2,14 +2,14 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:profile_mode_windows"
-             xmlns:infra="clr-namespace:profile_mode_windows.Infrastructure"
+             xmlns:converters="clr-namespace:profile_mode_windows.Presentation.Converters"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-        <infra:EqualityConverter x:Key="EqualityConverter" />
-        <infra:StringVisibilityConverter x:Key="StringVisibilityConverter" />
-        <infra:InverseBooleanConverter x:Key="InverseBooleanConverter" />
-        <infra:EmptyStringDisplayConverter x:Key="EmptyStringDisplayConverter" />
-        <infra:EnumVisibilityConverter x:Key="EnumVisibilityConverter" />
+        <converters:EqualityConverter x:Key="EqualityConverter" />
+        <converters:StringVisibilityConverter x:Key="StringVisibilityConverter" />
+        <converters:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+        <converters:EmptyStringDisplayConverter x:Key="EmptyStringDisplayConverter" />
+        <converters:EnumVisibilityConverter x:Key="EnumVisibilityConverter" />
     </Application.Resources>
 </Application>

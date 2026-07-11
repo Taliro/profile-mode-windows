@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
-$project = Join-Path $root "profile-mode-windows\profile-mode-windows.csproj"
+$project = Join-Path $root "profile-mode-windows\ProfileMode.Desktop.csproj"
 $publishDirectory = Join-Path $root "artifacts\publish"
 $installerScript = Join-Path $root "installer\ProfileMode.iss"
 

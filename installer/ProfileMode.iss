@@ -1,6 +1,6 @@
 #define AppName "Profile Mode"
 #define AppPublisher "Profile Mode"
-#define AppExeName "profile-mode-windows.exe"
+#define AppExeName "ProfileMode.Desktop.exe"
 #ifndef AppVersion
   #define AppVersion "1.0.0"
 #endif
@@ -10,7 +10,7 @@ AppId={{9FEC84FC-4441-4B20-AB01-FDA8971349B7}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
-DefaultDirName={autopf}\{#AppName}
+DefaultDirName={localappdata}\Programs\{#AppName}
 DefaultGroupName={#AppName}
 DisableDirPage=no
 DisableProgramGroupPage=yes
@@ -22,8 +22,7 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
-ArchitecturesInstallIn64BitMode=x64compatible
-PrivilegesRequired=admin
+PrivilegesRequired=lowest
 CloseApplications=yes
 RestartApplications=no
 
