@@ -16,13 +16,13 @@ La configuration est enregistrée dans `%USERPROFILE%\ProfileMode\settings.json`
 
 ## Architecture modulaire
 
-- `ProfileMode.Domain` : modèles métier, profils, applications, actions et configuration. Ce module ne dépend d'aucun autre projet.
-- `ProfileMode.Application` : contrats, cas d'usage, orchestration et stratégies. Il dépend uniquement de `Domain`.
-- `ProfileMode.Infrastructure` : implémentations JSON et Windows (processus, clavier, écrans, registre). Il dépend de `Application` et `Domain`.
-- `ProfileMode.Desktop` : interface WPF, ViewModels, popups, tray et composition root. Il assemble les trois autres modules par injection de dépendances.
+- `ProfileMode.App` est le host WPF et le point de composition de l'application.
+- `Modules/Profiles` regroupe le modèle, l'activation, l'édition, le stockage et les vues des profils.
+- `Modules/Actions` contient l'édition et les stratégies d'exécution des raccourcis, scripts et commandes.
+- `Modules/Applications`, `WindowLayouts`, `Hotkeys`, `Notifications` et `WindowsStartup` isolent chacune une capacité fonctionnelle.
+- `Shared` reste limité aux briques réellement communes : MVVM, journalisation, dialogues, styles et convertisseurs.
 
-Le sens des dépendances est contrôlé par les références de projets :
-`Desktop -> Infrastructure -> Application -> Domain`.
+Chaque module expose sa propre méthode d'enregistrement DI. Le host assemble les modules sans connaître leurs détails d'implémentation. Aucun bus CQRS ni séparation artificielle commande/requête n'est utilisé.
 
 Compiler avec `dotnet build profile-mode-windows.sln`.
 
@@ -53,5 +53,6 @@ l'installateur Windows et le joint à une GitHub Release. Le workflow peut aussi
 - [x] Ajouter une checkbox dans le tray quand le profile est activé
 - [x] Dans la configuration de profile, pouvoir ajouter une command directement en plus du path 
 - [x] Retire les boutton windows et le integrer au design (avec possibilité de déplacer la fenetre)
-- [ ] MainViewModel a trop de responsabilité.
-- [ ] Je pense que le découpage est pas terminé.
+- [x] Le ViewModel principal a été remplacé par des ViewModels fonctionnels composables.
+- [x] Je pense que le découpage est pas terminé.
+- [ ] Avoir un system de command a la fermeture du profile.

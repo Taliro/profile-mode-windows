@@ -1,0 +1,20 @@
+﻿<Application x:Class="ProfileMode.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:ProfileMode.Shared.Converters"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/GlassTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+            <converters:EqualityConverter x:Key="EqualityConverter" />
+            <converters:StringVisibilityConverter x:Key="StringVisibilityConverter" />
+            <converters:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+            <converters:EmptyStringDisplayConverter x:Key="EmptyStringDisplayConverter" />
+            <converters:EnumVisibilityConverter x:Key="EnumVisibilityConverter" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
+

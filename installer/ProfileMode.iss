@@ -1,6 +1,6 @@
 #define AppName "Profile Mode"
 #define AppPublisher "Profile Mode"
-#define AppExeName "ProfileMode.Desktop.exe"
+#define AppExeName "ProfileMode.App.exe"
 #ifndef AppVersion
   #define AppVersion "1.0.0"
 #endif
@@ -16,7 +16,7 @@ DisableDirPage=no
 DisableProgramGroupPage=yes
 OutputDir=..\artifacts\installer
 OutputBaseFilename=ProfileMode-Setup-{#AppVersion}
-SetupIconFile=..\ProfileMode.Desktop\Assets\profile-mode.ico
+SetupIconFile=..\ProfileMode.App\Assets\profile-mode.ico
 UninstallDisplayIcon={app}\{#AppExeName}
 Compression=lzma2
 SolidCompression=yes
