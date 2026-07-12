@@ -1,0 +1,139 @@
+﻿<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="profile_mode_windows.Components.ProfileDashboard">
+<Border Background="{StaticResource GlassPanel}" BorderBrush="{StaticResource GlassStroke}"
+                    BorderThickness="1" CornerRadius="7" Padding="26">
+                <Border.Effect>
+                    <DropShadowEffect Color="#352B86" BlurRadius="44" ShadowDepth="9" Opacity="0.52" />
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" /><RowDefinition /><RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="2,0,2,22">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Profile Mode" FontFamily="Georgia" FontSize="30" />
+                            <TextBlock Text="Activez votre environnement de travail en un clic"
+                                       Foreground="{StaticResource Muted}" FontSize="12" Margin="0,5,0,0" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Border Background="#63283141" CornerRadius="4" Padding="12,7" Margin="0,0,10,0"
+                                    VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7" Fill="#4DE39A" Margin="0,0,7,0" />
+                                    <TextBlock Text="{Binding Dashboard.Status}" FontSize="11" />
+                                </StackPanel>
+                            </Border>
+                            <Button Command="{Binding Editor.AddProfileCommand}" Style="{StaticResource PrimaryButton}"
+                                    VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Width="13" Height="13" Margin="0,0,8,0">
+                                        <Path Data="M12,3 L12,21 M3,12 L21,12" Stroke="White" StrokeThickness="2.2"
+                                              StrokeStartLineCap="Round" />
+                                    </Viewbox>
+                                    <TextBlock Text="Nouveau profil" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Center">
+                        <ItemsControl ItemsSource="{Binding Dashboard.Profiles}" HorizontalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel HorizontalAlignment="Center" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Width="292" Height="184" Margin="8">
+                                        <Button
+                                            Command="{Binding DataContext.Dashboard.ActivateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}" Padding="0"
+                                            Background="{StaticResource GlassCard}" BorderBrush="#6F849C">
+                                            <Button.Effect><DropShadowEffect Color="#11182C" BlurRadius="18" ShadowDepth="6" Opacity="0.72" /></Button.Effect>
+                                            <Grid Margin="20">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" /><RowDefinition />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+                                                <Grid>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse Width="8" Height="8" Fill="{Binding AccentColor}"
+                                                                 VerticalAlignment="Center" />
+                                                        <TextBlock Text="PROFIL" Foreground="#9FAABC" FontSize="9"
+                                                                   FontWeight="Bold" Margin="7,0,0,0" />
+                                                    </StackPanel>
+                                                    <Border HorizontalAlignment="Right" Background="#213C2E"
+                                                            CornerRadius="3" Padding="8,4">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Ellipse Width="6" Height="6" Fill="#4DE39A"
+                                                                     Margin="0,0,5,0" />
+                                                            <TextBlock Text="ACTIF" Foreground="#69E6A6" FontSize="9"
+                                                                       FontWeight="Bold" />
+                                                        </StackPanel>
+                                                        <Border.Visibility>
+                                                            <MultiBinding
+                                                                Converter="{StaticResource EqualityConverter}">
+                                                                <Binding Path="Id" />
+                                                                <Binding Path="DataContext.Dashboard.ActiveId"
+                                                                         RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                            </MultiBinding>
+                                                        </Border.Visibility>
+                                                    </Border>
+                                                </Grid>
+                                                <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" FontFamily="Georgia" FontSize="21" />
+                                                    <TextBlock Text="{Binding Description}"
+                                                               Foreground="{StaticResource Muted}" Margin="0,6,0,0"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Row="2" HorizontalAlignment="Left">
+                                                    <TextBlock
+                                                        Text="{Binding Applications.Count, StringFormat={}{0} application(s)}"
+                                                        Foreground="{StaticResource Muted}" FontSize="11" />
+                                                    <Border HorizontalAlignment="Left" Background="#5A9D295F"
+                                                            CornerRadius="3" Padding="8,3" Margin="0,6,0,0"
+                                                            Visibility="{Binding Hotkey, Converter={StaticResource StringVisibilityConverter}}">
+                                                        <TextBlock Text="{Binding Hotkey}" Foreground="#FFD5E4"
+                                                                   FontSize="10" />
+                                                    </Border>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Button>
+                                        <Button ToolTip="Modifier" Click="EditProfile" Width="30" Height="28"
+                                                Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                Margin="0,12,12,0" Background="#303A4B">
+                                            <Viewbox Width="14" Height="14">
+                                                <Path Data="M3,17 L3,21 L7,21 L19,9 L15,5 Z M13.5,6.5 L17.5,10.5"
+                                                      Stroke="White" Fill="Transparent" StrokeThickness="1.7"
+                                                      StrokeLineJoin="Round" />
+                                            </Viewbox>
+                                        </Button>
+                                        <Button ToolTip="Arrêter ce profil"
+                                                Command="{Binding DataContext.Dashboard.StopCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                Width="30" Height="28" Padding="0" HorizontalAlignment="Right"
+                                                VerticalAlignment="Center" Margin="0,0,12,0" Background="#58323D50" BorderBrush="#727991">
+                                            <Button.Visibility>
+                                                <MultiBinding Converter="{StaticResource EqualityConverter}">
+                                                    <Binding Path="Id" />
+                                                    <Binding Path="DataContext.Dashboard.ActiveId"
+                                                             RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                </MultiBinding>
+                                            </Button.Visibility>
+                                            <Viewbox Width="14" Height="14">
+                                                <Path Data="M12,2 L12,11 M6.2,5.2 A8,8 0 1 0 17.8,5.2" Stroke="#D2D0FF" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                            </Viewbox>
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <Border Grid.Row="2" Background="#77394455" BorderBrush="#668198B3" BorderThickness="1"
+                            CornerRadius="4" HorizontalAlignment="Center" Padding="17,8" Margin="0,18,0,0">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Text="⌂  Profils" FontWeight="SemiBold" />
+                            <TextBlock Text="   •   Sélectionnez une carte pour l’activer" Foreground="#C3CBD8" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+</UserControl>

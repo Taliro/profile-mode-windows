@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 
-namespace profile_mode_windows.Presentation.Mvvm;
+namespace profile_mode_windows.Desktop.Mvvm;
 
 public abstract class ObservableObject : INotifyPropertyChanged
 {
@@ -21,7 +21,11 @@ public abstract class ObservableObject : INotifyPropertyChanged
 
 public sealed class RelayCommand(Action<object?> execute, Predicate<object?>? canExecute = null) : ICommand
 {
-    public event EventHandler? CanExecuteChanged;
+    public event EventHandler? CanExecuteChanged
+    {
+        add => CommandManager.RequerySuggested += value;
+        remove => CommandManager.RequerySuggested -= value;
+    }
     public bool CanExecute(object? parameter) => canExecute?.Invoke(parameter) ?? true;
     public void Execute(object? parameter) => execute(parameter);
 }

@@ -42,6 +42,9 @@ public static class DependencyInjectionExtensions
         services.AddSingleton<IScreenCatalog, ScreenCatalog>();
         services.AddSingleton<IWindowLayoutService, WindowLayoutService>();
 
+        services.AddSingleton<ProfileCatalog>();
+        services.AddSingleton<ProfileDashboardViewModel>();
+        services.AddSingleton<ProfileEditorViewModel>();
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
         services.AddSingleton<TrayService>();

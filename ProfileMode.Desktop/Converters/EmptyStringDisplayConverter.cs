@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Windows.Data;
 
-namespace profile_mode_windows.Presentation.Converters;
+namespace profile_mode_windows.Desktop.Converters;
 
 public sealed class EmptyStringDisplayConverter : IValueConverter
 {

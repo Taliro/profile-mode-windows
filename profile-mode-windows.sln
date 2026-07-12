@@ -6,7 +6,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProfileMode.Application", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProfileMode.Infrastructure", "ProfileMode.Infrastructure\ProfileMode.Infrastructure.csproj", "{7E2A6E2C-2E14-44A5-ADA4-9AB88515820B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProfileMode.Desktop", "profile-mode-windows\ProfileMode.Desktop.csproj", "{67152D17-9154-4451-B5F9-65C858386112}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProfileMode.Desktop", "ProfileMode.Desktop\ProfileMode.Desktop.csproj", "{67152D17-9154-4451-B5F9-65C858386112}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

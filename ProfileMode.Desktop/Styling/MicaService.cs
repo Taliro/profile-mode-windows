@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 
-namespace profile_mode_windows.Presentation.Styling;
+namespace profile_mode_windows.Desktop.Styling;
 
 public static class MicaService
 {

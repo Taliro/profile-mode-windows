@@ -51,3 +51,5 @@ l'installateur Windows et le joint à une GitHub Release. Le workflow peut aussi
 - [x] Ajouter une checkbox dans le tray quand le profile est activé
 - [x] Dans la configuration de profile, pouvoir ajouter une command directement en plus du path 
 - [x] Retire les boutton windows et le integrer au design (avec possibilité de déplacer la fenetre)
+- [ ] MainViewModel a trop de responsabilité.
+- [ ] Je pense que le découpage est pas terminé.

@@ -3,18 +3,18 @@ using System.Windows;
 using profile_mode_windows.ViewModels;
 using Forms = System.Windows.Forms;
 
-namespace profile_mode_windows.Presentation.Tray;
+namespace profile_mode_windows.Desktop.Tray;
 
 public sealed class TrayService : IDisposable
 {
     private readonly Forms.NotifyIcon _icon = new() { Icon = LoadIcon(), Text = "Profile Mode", Visible = true };
     private readonly MainWindow _window;
-    private readonly MainViewModel _viewModel;
+    private readonly ProfileDashboardViewModel _dashboard;
 
-    public TrayService(MainWindow window, MainViewModel viewModel)
+    public TrayService(MainWindow window, ProfileDashboardViewModel dashboard)
     {
         _window = window;
-        _viewModel = viewModel;
+        _dashboard = dashboard;
         _icon.DoubleClick += (_, _) => ShowWindow();
         Refresh();
     }
@@ -22,10 +22,10 @@ public sealed class TrayService : IDisposable
     public void Refresh()
     {
         var menu = new Forms.ContextMenuStrip();
-        foreach (var profile in _viewModel.Profiles)
+        foreach (var profile in _dashboard.Profiles)
         {
-            var item = new Forms.ToolStripMenuItem(profile.Name) { Checked = _viewModel.ActiveId == profile.Id };
-            item.Click += (_, _) => _viewModel.ActivateCommand.Execute(profile);
+            var item = new Forms.ToolStripMenuItem(profile.Name) { Checked = _dashboard.ActiveId == profile.Id };
+            item.Click += (_, _) => _dashboard.ActivateCommand.Execute(profile);
             menu.Items.Add(item);
         }
 

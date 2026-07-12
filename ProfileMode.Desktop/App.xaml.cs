@@ -7,7 +7,7 @@ public partial class App : System.Windows.Application
 {
     private ServiceProvider? _serviceProvider;
 
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         var launchContext = new ApplicationLaunchContext(
@@ -19,7 +19,7 @@ public partial class App : System.Windows.Application
 
         var logger = _serviceProvider.GetRequiredService<IAppLogger>();
         RegisterGlobalErrorHandlers(logger);
-        _serviceProvider.GetRequiredService<ApplicationHost>().Start();
+        await _serviceProvider.GetRequiredService<ApplicationHost>().StartAsync();
     }
 
     protected override void OnExit(ExitEventArgs e)

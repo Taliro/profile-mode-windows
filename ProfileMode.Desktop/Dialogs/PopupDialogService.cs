@@ -1,6 +1,6 @@
 using profile_mode_windows.Models;
 
-namespace profile_mode_windows.Presentation.Dialogs;
+namespace profile_mode_windows.Desktop.Dialogs;
 
 public sealed class PopupDialogService : IPopupDialogService
 {
