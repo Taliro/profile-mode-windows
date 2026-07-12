@@ -12,6 +12,7 @@ public sealed class ProfileDashboardViewModel : ObservableObject
     private readonly IGlobalHotkeyService _hotkeys;
     private readonly IStartupService _startup;
     private readonly IAppLogger _logger;
+    private readonly IProfileActivationNotification _notification;
     private readonly bool _activateDefaultOnLoad;
     private bool _startWithWindows;
     private Guid? _activeId;
@@ -19,13 +20,14 @@ public sealed class ProfileDashboardViewModel : ObservableObject
 
     public ProfileDashboardViewModel(ProfileCatalog catalog, IProfileOrchestrator orchestrator,
         IGlobalHotkeyService hotkeys, IStartupService startup, IAppLogger logger,
-        IApplicationLaunchContext launchContext)
+        IApplicationLaunchContext launchContext, IProfileActivationNotification notification)
     {
         _catalog = catalog;
         _orchestrator = orchestrator;
         _hotkeys = hotkeys;
         _startup = startup;
         _logger = logger;
+        _notification = notification;
         _activateDefaultOnLoad = launchContext.ActivateDefaultProfile;
         ActivateCommand = new(async parameter =>
         {
@@ -88,14 +90,14 @@ public sealed class ProfileDashboardViewModel : ObservableObject
     }
 
     public void Attach(Window window) =>
-        _hotkeys.Attach(new WindowInteropHelper(window).Handle, Profiles, profile => _ = ActivateAsync(profile));
+        _hotkeys.Attach(new WindowInteropHelper(window).Handle, Profiles, profile => _ = ActivateFromHotkeyAsync(profile));
 
     public void RefreshHotkeys() => _hotkeys.Refresh(Profiles);
 
     private ProfileDefinition? FindDefaultProfile() =>
         _catalog.DefaultProfileId is { } id ? Profiles.FirstOrDefault(profile => profile.Id == id) : null;
 
-    private async Task ActivateAsync(ProfileDefinition profile)
+    private async Task<bool> ActivateAsync(ProfileDefinition profile)
     {
         Status = $"Activation de {profile.Name}…";
         try
@@ -103,12 +105,20 @@ public sealed class ProfileDashboardViewModel : ObservableObject
             await _orchestrator.ActivateAsync(profile);
             ActiveId = profile.Id;
             Status = $"{profile.Name} est actif";
+            return true;
         }
         catch (Exception exception)
         {
             _logger.Error($"Activation impossible pour le profil '{profile.Name}'.", exception);
             Status = exception.Message;
+            return false;
         }
+    }
+
+    private async Task ActivateFromHotkeyAsync(ProfileDefinition profile)
+    {
+        if (await ActivateAsync(profile))
+            _notification.Show(profile.Name, profile.AccentColor);
     }
 
     private async Task StopAsync()

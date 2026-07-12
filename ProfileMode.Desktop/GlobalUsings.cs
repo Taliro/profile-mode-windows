@@ -12,5 +12,6 @@ global using profile_mode_windows.Infrastructure.Processes;
 global using profile_mode_windows.Infrastructure.Windows;
 global using profile_mode_windows.Desktop.Dialogs;
 global using profile_mode_windows.Desktop.Mvvm;
+global using profile_mode_windows.Desktop.Notifications;
 global using profile_mode_windows.Desktop.Styling;
 global using profile_mode_windows.Desktop.Tray;

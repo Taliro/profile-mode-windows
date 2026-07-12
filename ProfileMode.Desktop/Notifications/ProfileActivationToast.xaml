@@ -1,0 +1,35 @@
+<Window x:Class="profile_mode_windows.Desktop.Notifications.ProfileActivationToast"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="330" Height="104"
+        WindowStyle="None" ResizeMode="NoResize"
+        AllowsTransparency="True" Background="Transparent"
+        ShowActivated="False" ShowInTaskbar="False" Topmost="True"
+        Focusable="False">
+    <Border Background="#E5232937" BorderBrush="#8297B3D1" BorderThickness="1"
+            CornerRadius="5" Padding="16">
+        <Border.Effect>
+            <DropShadowEffect Color="#080C16" BlurRadius="24" ShadowDepth="6" Opacity="0.75" />
+        </Border.Effect>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="48" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Border Width="38" Height="38" CornerRadius="4" Background="#3CFFFFFF"
+                    HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Image Source="/ProfileMode.Desktop;component/Assets/profile-mode-logo.png" Margin="5" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
+                <TextBlock Text="PROFIL ACTIVÉ" Foreground="#AEB9CA" FontSize="10"
+                           FontWeight="SemiBold" />
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <Ellipse x:Name="AccentIndicator" Width="8" Height="8" Margin="0,0,8,0"
+                             VerticalAlignment="Center" />
+                    <TextBlock x:Name="ProfileNameText" Foreground="White" FontSize="17"
+                               FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

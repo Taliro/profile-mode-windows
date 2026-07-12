@@ -41,6 +41,9 @@ public static class DependencyInjectionExtensions
         services.AddSingleton<IProfileCloneService, ProfileCloneService>();
         services.AddSingleton<IScreenCatalog, ScreenCatalog>();
         services.AddSingleton<IWindowLayoutService, WindowLayoutService>();
+        services.AddSingleton<ProfileActivationToast>();
+        services.AddSingleton<IProfileActivationNotification>(provider =>
+            provider.GetRequiredService<ProfileActivationToast>());
 
         services.AddSingleton<ProfileCatalog>();
         services.AddSingleton<ProfileDashboardViewModel>();
