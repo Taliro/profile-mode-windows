@@ -1,5 +1,8 @@
 # Profile Mode
 
+⚠️ Deprecated ! Replaced by https://github.com/Taliro/scena
+
+
 [![Publish Windows setup](https://github.com/Taliro/profile-mode-windows/actions/workflows/release.yml/badge.svg)](https://github.com/Taliro/profile-mode-windows/actions/workflows/release.yml)
 
 Application Windows WPF qui active des espaces de travail depuis des tuiles, le tray ou un raccourci clavier global.
